@@ -280,15 +280,14 @@
     <section id="screen-0" class="screen active">
         <span class="badge">TOP SECRET // VÁNOCE</span>
         <h1>Vítejte v misi, agente 007</h1>
-        <p>Před vámi leží 4 bezpečnostní prověrky. Splňte všechny úkoly, získejte jednotlivé části přístupového kódu a odemkněte svůj vánoční balíček.</p>
+        <p>Před vámi leží 4 bezpečnostní úkoly. Splňte všechny, získejte jednotlivé části přístupového kódu a odemkněte svůj vánoční balíček.</p>
         <button class="btn-primary" onclick="goToScreen(1)">Zahájit misi</button>
     </section>
 
     <!-- ÚKOL 1: Star Wars -->
     <section id="screen-1" class="screen">
-        <span class="badge">STANOVIŠTĚ 1 / 4</span>
+        <span class="badge">ÚKOL 1 / 4</span>
         <h2>1) V jakém pořadí jsou postavičky na obrázku?</h2>
-        <!-- Pokud máš obrázek jako .png, změň starwars.jpg na starwars.png -->
         <img src="starwars.jpg" alt="Star Wars postavičky" class="mission-img">
         
         <div class="options-list" id="opts-1">
@@ -300,15 +299,15 @@
         <div id="err-1" class="error-msg"></div>
 
         <div id="succ-1" class="success-box">
-            <p>„Agent prokázal výbornou znalost galaktických osobností. Síla je s vámi!“</p>
-            <p><strong>První část tajného kódu byla odhalena (č. 4). Pokračujte k dalšímu stanovišti, agente.</strong></p>
+            <p>„Agente prokázal jste výbornou znalost galaktických osobností. Síla je s vámi!“</p>
+            <p><strong>První část tajného kódu byla odhalena (č. 4). Pokračujte k dalšímu úkolu!</strong></p>
             <button class="btn-primary" onclick="goToScreen(2)">Pokračovat na úkol 2 →</button>
         </div>
     </section>
 
     <!-- ÚKOL 2: Chilli papričky -->
     <section id="screen-2" class="screen">
-        <span class="badge">STANOVIŠTĚ 2 / 4</span>
+        <span class="badge">ÚKOL 2 / 4</span>
         <h2>2) Seřaď papričky podle pálivosti (od nejméně po nejvíce)</h2>
         <!-- Pokud máš obrázek jako .png, změň chilli.jpg na chilli.png -->
         <img src="chilli.jpg" alt="Chilli papričky" class="mission-img">
@@ -329,8 +328,8 @@
 
     <!-- ÚKOL 3: Tiramisu -->
     <section id="screen-3" class="screen">
-        <span class="badge">STANOVIŠTĚ 3 / 4</span>
-        <h2>3) Která z následujících ingrediencí patří mezi základní ingredience Tiramisu?</h2>
+        <span class="badge">ÚKOL 3 / 4</span>
+        <h2>3) Která z následujících ingrediencí patří mezi základní na Tiramisu?</h2>
         
         <div class="options-list" id="opts-3">
             <button class="option-btn" onclick="checkChoice(3, 'A', this)"><span class="opt-letter">A.</span> Mascarpone</button>
@@ -341,7 +340,7 @@
         <div id="err-3" class="error-msg"></div>
 
         <div id="succ-3" class="success-box">
-            <p>„Výborně, agente! Vaše znalosti italské cukrářské klasiky jsou na vysoké úrovni.“</p>
+            <p>„Výborně, agente! Vaše znalosti italské cukrářské klasiky jsou na dokonalé úrovni.“</p>
             <p><strong>Další část tajného kódu byla odhalena (č. 9).</strong></p>
             <button class="btn-primary" onclick="goToScreen(4)">Pokračovat na úkol 4 →</button>
         </div>
@@ -349,9 +348,8 @@
 
     <!-- ÚKOL 4: Tábor 2010 -->
     <section id="screen-4" class="screen">
-        <span class="badge">STANOVIŠTĚ 4 / 4</span>
+        <span class="badge">ÚKOL 4 / 4</span>
         <h2>4) Jaké bylo téma celotáborovky v roce 2010?</h2>
-        <!-- Pokud máš obrázek jako .png, změň tabor-tata.jpg na tabor-tata.png -->
         <img src="tabor-tata.png" alt="Tábor 2010" class="mission-img">
         
         <div class="options-list" id="opts-4">
@@ -373,7 +371,7 @@
     <section id="screen-5" class="screen">
         <span class="badge" style="border-color: var(--green); color: var(--green); background: rgba(16,185,129,0.15);">MISE ÚSPĚŠNĚ DOKONČENA</span>
         <h1>GRATULUJEME, AGENTE 007!</h1>
-        <p>Všechna stanoviště byla úspěšně absolvována. Vaše znalosti, důvtip a paměť obstály ve všech náročných zkouškách.</p>
+        <p>Všechny úkoly byly úspěšně absolvovány. Vaše znalosti, důvtip a paměť obstály ve všech náročných zkouškách.</p>
         <p>Podařilo se vám získat všechny části tajného přístupového kódu.</p>
         
         <p><strong>VAŠE POSLEDNÍ ÚLOHA:</strong><br>
@@ -382,7 +380,7 @@
         <div class="final-code">[ 479 ]</div>
         
         <p>Uvnitř se nachází váš přísně tajný vánoční balíček.<br>
-        Děkujeme za spolupráci, agente.<br>
+        Děkujeme za spolupráci! <br>
         <strong>Tajná služba vám přeje veselé Vánoce! 🎄</strong></p>
         
         <div class="classified-stamp">CLASSIFIED – MISSION COMPLETE</div>
