@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOP SECRET // Vánoční mise 007</title>
+    <style>
+        :root {
+            --bg: #0a0e17;
+            --card: #131b2e;
+            --border: #263554;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --gold: #f59e0b;
+            --green: #10b981;
+            --red: #ef4444;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at top, #1b2845 0%, #0a0e17 70%);
+            color: var(--text);
+            margin: 0;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header-bar {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            background: rgba(19, 27, 46, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        .code-slots {
+            display: flex;
+            gap: 6px;
+        }
+        .code-box {
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: #0a0e17;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-weight: bold;
+        }
+        .code-box.unlocked {
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
+        }
+        .container {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: 16px;
+            max-width: 560px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.4s ease; }
+        
+        .badge {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--red);
+            border: 1px solid var(--red);
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        h1, h2 { margin-top: 0; color: #fff; line-height: 1.3; }
+        p { line-height: 1.6; color: var(--text); }
+        
+        .mission-img {
+            width: 100%;
+            max-height: 280px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin: 12px 0 18px 0;
+            background: #0a0e17;
+            border: 1px solid var(--border);
+        }
+
+        /* Tlačítka možností A, B, C, D */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 16px 0;
+        }
+        .option-btn {
+            background: #1a243d;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 14px 16px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--gold);
+            background: #223052;
+        }
+        .option-btn.wrong {
+            border-color: var(--red);
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+        }
+        .option-btn.correct {
+            border-color: var(--green);
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+        }
+        .opt-letter {
+            font-weight: bold;
+            color: var(--gold);
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+
+        /* Hlavní akční tlačítka */
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--gold);
+            color: #0a0e17;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        .btn-primary:hover { opacity: 0.92; }
+        .btn-primary:active { transform: scale(0.99); }
+
+        /* Box po správné odpovědi */
+        .success-box {
+            display: none;
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid var(--green);
+            border-radius: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+        .success-box p { margin: 0 0 10px 0; color: #d1fae5; }
+        .error-msg {
+            color: #fca5a5;
+            font-size: 0.95rem;
+            min-height: 1.4em;
+            margin-top: 8px;
+        }
+
+        /* Speciální styly pro řazení papriček (Úkol 2) */
+        .chilli-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 54px;
+            padding: 10px;
+            background: #0a0e17;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+        .chilli-card {
+            background: #233152;
+            border: 1px solid var(--gold);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            user-select: none;
+            transition: all 0.15s;
+        }
+        .chilli-card.selected {
+            background: var(--gold);
+            color: #0a0e17;
+            font-weight: bold;
+            transform: scale(1.05);
+        }
+        .slots-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .rank-slot {
+            display: flex;
+            align-items: center;
+            background: #1a243d;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            min-height: 46px;
+            cursor: pointer;
+        }
+        .rank-slot.highlight {
+            border-color: var(--gold);
+            background: #223052;
+        }
+        .rank-num {
+            font-family: monospace;
+            color: var(--muted);
+            width: 32px;
+            font-weight: bold;
+        }
+        .slot-placeholder {
+            color: #64748b;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        /* Finální obrazovka */
+        .final-code {
+            font-family: monospace;
+            font-size: 2.5rem;
+            font-weight: bold;
+            letter-spacing: 6px;
+            color: var(--gold);
+            background: #0a0e17;
+            border: 2px solid var(--gold);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
+        }
+        .classified-stamp {
+            text-align: center;
+            font-family: monospace;
+            color: var(--red);
+            border: 1px solid var(--red);
+            padding: 8px;
+            margin-top: 20px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<!-- Horní lišta s postupem kódu -->
+<div class="header-bar">
+    <span>AGENT 007 // KÓD:</span>
+    <div class="code-slots">
+        <span class="code-box" id="code-1">?</span>
+        <span class="code-box" id="code-2">?</span>
+        <span class="code-box" id="code-3">?</span>
+        <span class="code-box" id="code-4">?</span>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- ÚVOD -->
+    <section id="screen-0" class="screen active">
+        <span class="badge">TOP SECRET // VÁNOCE</span>
+        <h1>Vítejte v misi, agente 007</h1>
+        <p>Před vámi leží 4 bezpečnostní prověrky. Splňte všechny úkoly, získejte jednotlivé části přístupového kódu a odemkněte svůj vánoční balíček.</p>
+        <button class="btn-primary" onclick="goToScreen(1)">Zahájit misi</button>
+    </section>
+
+    <!-- ÚKOL 1: Star Wars -->
+    <section id="screen-1" class="screen">
+        <span class="badge">STANOVIŠTĚ 1 / 4</span>
+        <h2>1) V jakém pořadí jsou postavičky na obrázku?</h2>
+        <!-- Pokud máš obrázek jako .png, změň starwars.jpg na starwars.png -->
+        <img src="starwars.jpg" alt="Star Wars postavičky" class="mission-img">
+        
+        <div class="options-list" id="opts-1">
+            <button class="option-btn" onclick="checkChoice(1, 'A', this)"><span class="opt-letter">A.</span> YODA, BB8, ANAKIN SKYWALKER, DARTH VADER</button>
+            <button class="option-btn" onclick="checkChoice(1, 'B', this)"><span class="opt-letter">B.</span> YODA, ANAKIN SKYWALKER, BB8, DARTH VADER</button>
+            <button class="option-btn" onclick="checkChoice(1, 'C', this)"><span class="opt-letter">C.</span> BB8, ANAKIN SKYWALKER, DARTH VADER, YODA</button>
+            <button class="option-btn" onclick="checkChoice(1, 'D', this)"><span class="opt-letter">D.</span> DARTH VADER, BB8, ANAKIN SKYWALKER, YODA</button>
+        </div>
+        <div id="err-1" class="error-msg"></div>
+
+        <div id="succ-1" class="success-box">
+            <p>„Agent prokázal výbornou znalost galaktických osobností. Síla je s vámi!“</p>
+            <p><strong>První část tajného kódu byla odhalena (č. 4). Pokračujte k dalšímu stanovišti, agente.</strong></p>
+            <button class="btn-primary" onclick="goToScreen(2)">Pokračovat na úkol 2 →</button>
+        </div>
+    </section>
+
+    <!-- ÚKOL 2: Chilli papričky -->
+    <section id="screen-2" class="screen">
+        <span class="badge">STANOVIŠTĚ 2 / 4</span>
+        <h2>2) Seřaď papričky podle pálivosti (od nejméně po nejvíce)</h2>
+        <!-- Pokud máš obrázek jako .png, změň chilli.jpg na chilli.png -->
+        <img src="chilli.jpg" alt="Chilli papričky" class="mission-img">
+        <p style="font-size: 0.9rem; color: var(--muted);">Klikni na kartičku papričky a poté na pozici 1 až 6, kam ji chceš zařadit.</p>
+
+        <div id="chilli-pool" class="chilli-pool"></div>
+        <div id="chilli-slots" class="slots-grid"></div>
+
+        <div id="err-2" class="error-msg"></div>
+        <button class="btn-primary" id="btn-check-2" onclick="checkChilliOrder()">Ověřit pořadí</button>
+
+        <div id="succ-2" class="success-box">
+            <p>„Vaše znalosti pálivých odrůd jsou skutečně působivé. Žádná paprička před vámi neutají svou identitu ani sílu!“</p>
+            <p><strong>Další část tajného kódu byla úspěšně získána (č. 7). Mise pokračuje!</strong></p>
+            <button class="btn-primary" onclick="goToScreen(3)">Pokračovat na úkol 3 →</button>
+        </div>
+    </section>
+
+    <!-- ÚKOL 3: Tiramisu -->
+    <section id="screen-3" class="screen">
+        <span class="badge">STANOVIŠTĚ 3 / 4</span>
+        <h2>3) Která z následujících ingrediencí patří mezi základní ingredience Tiramisu?</h2>
+        
+        <div class="options-list" id="opts-3">
+            <button class="option-btn" onclick="checkChoice(3, 'A', this)"><span class="opt-letter">A.</span> Mascarpone</button>
+            <button class="option-btn" onclick="checkChoice(3, 'B', this)"><span class="opt-letter">B.</span> Ricotta</button>
+            <button class="option-btn" onclick="checkChoice(3, 'C', this)"><span class="opt-letter">C.</span> Tvaroh</button>
+            <button class="option-btn" onclick="checkChoice(3, 'D', this)"><span class="opt-letter">D.</span> Philadelphia</button>
+        </div>
+        <div id="err-3" class="error-msg"></div>
+
+        <div id="succ-3" class="success-box">
+            <p>„Výborně, agente! Vaše znalosti italské cukrářské klasiky jsou na vysoké úrovni.“</p>
+            <p><strong>Další část tajného kódu byla odhalena (č. 9).</strong></p>
+            <button class="btn-primary" onclick="goToScreen(4)">Pokračovat na úkol 4 →</button>
+        </div>
+    </section>
+
+    <!-- ÚKOL 4: Tábor 2010 -->
+    <section id="screen-4" class="screen">
+        <span class="badge">STANOVIŠTĚ 4 / 4</span>
+        <h2>4) Jaké bylo téma celotáborovky v roce 2010?</h2>
+        <!-- Pokud máš obrázek jako .png, změň tabor-tata.jpg na tabor-tata.png -->
+        <img src="tabor-tata.png" alt="Tábor 2010" class="mission-img">
+        
+        <div class="options-list" id="opts-4">
+            <button class="option-btn" onclick="checkChoice(4, 'A', this)"><span class="opt-letter">A.</span> Pirátská loď</button>
+            <button class="option-btn" onclick="checkChoice(4, 'B', this)"><span class="opt-letter">B.</span> Putování za kapitánem</button>
+            <button class="option-btn" onclick="checkChoice(4, 'C', this)"><span class="opt-letter">C.</span> Ostrov pokladů</button>
+            <button class="option-btn" onclick="checkChoice(4, 'D', this)"><span class="opt-letter">D.</span> DJ je frajer</button>
+        </div>
+        <div id="err-4" class="error-msg"></div>
+
+        <div id="succ-4" class="success-box">
+            <p>„Táborová kronika úspěšně rozluštěna! Agent prokázal, že ani vzpomínky z dávných výprav nejsou zapomenuty. Rok 2010 odhalen!“</p>
+            <p><strong>Další část tajného kódu byla získána. Vzpomínky jsou mocná zbraň, agente!</strong></p>
+            <button class="btn-primary" onclick="goToScreen(5)">Zobrazit finální kód →</button>
+        </div>
+    </section>
+
+    <!-- FINÁLE -->
+    <section id="screen-5" class="screen">
+        <span class="badge" style="border-color: var(--green); color: var(--green); background: rgba(16,185,129,0.15);">MISE ÚSPĚŠNĚ DOKONČENA</span>
+        <h1>GRATULUJEME, AGENTE 007!</h1>
+        <p>Všechna stanoviště byla úspěšně absolvována. Vaše znalosti, důvtip a paměť obstály ve všech náročných zkouškách.</p>
+        <p>Podařilo se vám získat všechny části tajného přístupového kódu.</p>
+        
+        <p><strong>VAŠE POSLEDNÍ ÚLOHA:</strong><br>
+        Zadejte následující kód na zámku tajné schránky:</p>
+        
+        <div class="final-code">[ 479 ]</div>
+        
+        <p>Uvnitř se nachází váš přísně tajný vánoční balíček.<br>
+        Děkujeme za spolupráci, agente.<br>
+        <strong>Tajná služba vám přeje veselé Vánoce! 🎄</strong></p>
+        
+        <div class="classified-stamp">CLASSIFIED – MISSION COMPLETE</div>
+        <button onclick="resetGame()" style="background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 12px; border-radius: 6px; margin-top: 24px; width: 100%; cursor: pointer; font-size: 0.8rem;">Resetovat misi (pro opakované spuštění)</button>
+    </section>
+
+</div>
+
+<script>
+    // Správné odpovědi pro úkoly 1, 3, 4
+    const correctChoices = {
+        1: 'B',
+        3: 'A',
+        4: 'C'
+    };
+
+    // Části kódu zobrazené nahoře po splnění jednotlivých úkolů
+    const codeParts = {
+        1: '4',
+        2: '7',
+        3: '9',
+        4: '🔓'
+    };
+
+    function checkChoice(level, chosenLetter, btnElement) {
+        const errEl = document.getElementById(`err-${level}`);
+        const succEl = document.getElementById(`succ-${level}`);
+        const container = document.getElementById(`opts-${level}`);
+
+        if (chosenLetter === correctChoices[level]) {
+            errEl.textContent = "";
+            // Zvýrazní správnou volbu a zablokuje další klikání
+            container.querySelectorAll('.option-btn').forEach(b => {
+                b.disabled = true;
+                b.classList.remove('wrong');
+            });
+            btnElement.classList.add('correct');
+            succEl.style.display = 'block';
+            unlockCodePart(level);
+        } else {
+            btnElement.classList.add('wrong');
+            errEl.textContent = "Špatná odpověď, agente. Zkuste to znovu!";
+        }
+    }
+
+    // --- LOGIKA PRO ÚKOL 2 (Řazení papriček) ---
+    const correctChilliOrder = [
+        "Jalapeño",
+        "Serrano",
+        "Cayenne",
+        "Habanero",
+        "Bhut Jolokia",
+        "Carolina Reaper"
+    ];
+
+    let poolItems = [];
+    let slotItems = [null, null, null, null, null, null];
+    let selectedChilli = null; // { source: 'pool' | 'slot', index: number }
+
+    function initChilliGame() {
+        // Náhodné zamíchání (Fisher-Yates shuffle)
+        poolItems = [...correctChilliOrder];
+        for (let i = poolItems.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [poolItems[i], poolItems[j]] = [poolItems[j], poolItems[i]];
+        }
+        slotItems = [null, null, null, null, null, null];
+        selectedChilli = null;
+        renderChilliGame();
+    }
+
+    function renderChilliGame() {
+        const poolEl = document.getElementById('chilli-pool');
+        const slotsEl = document.getElementById('chilli-slots');
+        poolEl.innerHTML = '';
+        slotsEl.innerHTML = '';
+
+        // Vykreslení horního zásobníku
+        poolItems.forEach((name, idx) => {
+            const card = document.createElement('div');
+            card.className = 'chilli-card';
+            if (selectedChilli && selectedChilli.source === 'pool' && selectedChilli.index === idx) {
+                card.classList.add('selected');
+            }
+            card.textContent = name;
+            card.onclick = () => {
+                if (selectedChilli && selectedChilli.source === 'pool' && selectedChilli.index === idx) {
+                    selectedChilli = null;
+                } else {
+                    selectedChilli = { source: 'pool', index: idx };
+                }
+                renderChilliGame();
+            };
+            poolEl.appendChild(card);
+        });
+
+        // Vykreslení 6 slotů
+        slotItems.forEach((name, slotIdx) => {
+            const slot = document.createElement('div');
+            slot.className = 'rank-slot';
+            if (selectedChilli && !name) {
+                slot.classList.add('highlight');
+            }
+
+            const num = document.createElement('span');
+            num.className = 'rank-num';
+            num.textContent = `${slotIdx + 1}.`;
+            slot.appendChild(num);
+
+            if (name) {
+                const card = document.createElement('div');
+                card.className = 'chilli-card';
+                card.textContent = name;
+                slot.appendChild(card);
+            } else {
+                const ph = document.createElement('span');
+                ph.className = 'slot-placeholder';
+                ph.textContent = slotIdx === 0 ? 'Nejméně pálivá...' : (slotIdx === 5 ? 'Nejpálivější...' : 'Klikni pro vložení');
+                slot.appendChild(ph);
+            }
+
+            slot.onclick = () => {
+                // Pokud je vybraná kartička ze zásobníku, vloží se do slotu
+                if (selectedChilli && selectedChilli.source === 'pool') {
+                    const pickedName = poolItems.splice(selectedChilli.index, 1)[0];
+                    // Pokud už ve slotu něco bylo, vrátí se to do zásobníku
+                    if (slotItems[slotIdx]) {
+                        poolItems.push(slotItems[slotIdx]);
+                    }
+                    slotItems[slotIdx] = pickedName;
+                    selectedChilli = null;
+                    renderChilliGame();
+                } 
+                // Pokud nic není vybrané a ve slotu je kartička, vrátí ji zpět do zásobníku
+                else if (!selectedChilli && slotItems[slotIdx]) {
+                    poolItems.push(slotItems[slotIdx]);
+                    slotItems[slotIdx] = null;
+                    renderChilliGame();
+                }
+            };
+
+            slotsEl.appendChild(slot);
+        });
+    }
+
+    function checkChilliOrder() {
+        const errEl = document.getElementById('err-2');
+        const succEl = document.getElementById('succ-2');
+
+        if (slotItems.includes(null)) {
+            errEl.textContent = "Nejdříve zařaďte všech 6 papriček na pozice 1 až 6.";
+            return;
+        }
+
+        const isCorrect = slotItems.every((val, idx) => val === correctChilliOrder[idx]);
+        if (isCorrect) {
+            errEl.textContent = "";
+            document.getElementById('btn-check-2').style.display = 'none';
+            succEl.style.display = 'block';
+            unlockCodePart(2);
+        } else {
+            errEl.textContent = "Pořadí nesouhlasí. Zkuste papričky přeuspořádat (kliknutím na zařazenou ji vrátíte nahoru).";
+        }
+    }
+
+    // --- NAVIGACE A UKLÁDÁNÍ POSTUPU ---
+    function unlockCodePart(level) {
+        const box = document.getElementById(`code-${level}`);
+        if (box) {
+            box.textContent = codeParts[level];
+            box.classList.add('unlocked');
+        }
+        let unlocked = JSON.parse(localStorage.getItem('agent007_unlocked') || '[]');
+        if (!unlocked.includes(level)) {
+            unlocked.push(level);
+            localStorage.setItem('agent007_unlocked', JSON.stringify(unlocked));
+        }
+    }
+
+    function goToScreen(level) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(`screen-${level}`);
+        if (target) {
+            target.classList.add('active');
+            localStorage.setItem('agent007_screen', level);
+            window.scrollTo(0, 0);
+        }
+    }
+
+    function resetGame() {
+        localStorage.removeItem('agent007_screen');
+        localStorage.removeItem('agent007_unlocked');
+        location.reload();
+    }
+
+    window.onload = () => {
+        initChilliGame();
+        const savedUnlocked = JSON.parse(localStorage.getItem('agent007_unlocked') || '[]');
+        savedUnlocked.forEach(lvl => {
+            const box = document.getElementById(`code-${lvl}`);
+            if (box) {
+                box.textContent = codeParts[lvl];
+                box.classList.add('unlocked');
+            }
+        });
+
+        const savedScreen = localStorage.getItem('agent007_screen');
+        if (savedScreen) {
+            goToScreen(parseInt(savedScreen));
+        }
+    };
+</script>
+
+</body>
+</html>
